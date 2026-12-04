@@ -13,6 +13,8 @@ const Graph = dynamic(() => import("@/components/Graph"), { ssr: false });
 export default function Home() {
   // UI 言語。初期はブラウザ言語、既定は英語。
   const [lang, setLang] = useState<Lang>("en");
+  // サーバー描画とのずれを避けるため、ブラウザ言語の判定はマウント後に行う（意図的）。
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setLang(detectLang()), []);
   const [input, setInput] = useState("");
   const [graph, setGraph] = useState<RepoGraph | null>(null);
@@ -102,6 +104,8 @@ export default function Home() {
   // ファイルを選んだら、その1ファイルの中身を取りに行く（選択解除で消す）。
   useEffect(() => {
     if (!selected || !graph) {
+      // 選択解除のときに表示を片付ける（意図的）。
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCode(null);
       setCodeOpen(false); // 選択解除でオーバーレイも閉じる
       return;

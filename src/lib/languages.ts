@@ -132,7 +132,7 @@ function dirOf(path: string): string {
 
 /** dir から n-1 階層上がる（Python の相対 import はドット1個＝同階層）。 */
 function ascend(dir: string, dotCount: number): string {
-  let parts = dir ? dir.split("/") : [];
+  const parts = dir ? dir.split("/") : [];
   // ドット1個 = 同階層なので、上がるのは (dotCount - 1) 回
   for (let i = 0; i < dotCount - 1; i++) parts.pop();
   return parts.join("/");
