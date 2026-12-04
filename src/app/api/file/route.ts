@@ -4,12 +4,15 @@
 // repo が "local:..." のときはローカル fs から読む（開発時のドッグフーディング用）。
 
 import { readLocalFile, isLocalAnalysisEnabled } from "@/lib/local-repo";
+import { clientId, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/file?repo=owner/repo&path=src/foo.ts → { content } */
 export async function GET(request: Request) {
+  // ファイルを次々開く使い方を想定し、1つの接続元から10分あたり600回まで。
+  if (isRateLimited(`file:${clientId(request)}`, 600)) return tooManyRequests();
   const { searchParams } = new URL(request.url);
   const repo = searchParams.get("repo")?.trim() ?? "";
   const path = searchParams.get("path")?.trim() ?? "";

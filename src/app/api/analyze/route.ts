@@ -1,5 +1,6 @@
 import { parseRepoInput, fetchRepoFiles, RepoTooLargeError } from "@/lib/github";
 import { analyzeRepo } from "@/lib/analyze";
+import { clientId, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
 
 // ts-morph と tar-stream は Node 専用 API を使うので Edge では動かない。
 export const runtime = "nodejs";
@@ -10,6 +11,8 @@ export const maxDuration = 30;
 
 /** POST { repo: "owner/repo" | "https://github.com/owner/repo" } → RepoGraph */
 export async function POST(request: Request) {
+  // 解析は重いので、1つの接続元から10分あたり30回まで。
+  if (isRateLimited(`analyze:${clientId(request)}`, 30)) return tooManyRequests();
   let input: unknown;
   try {
     const body = await request.json();
